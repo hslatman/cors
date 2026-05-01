@@ -2,7 +2,9 @@
 // strings.
 package util
 
-import "slices"
+import (
+	"slices"
+)
 
 // A SortedSet represents a set of strings sorted in lexicographical order.
 // After a call to [*SortedSet.Fix], each element has a unique position ranging
@@ -64,12 +66,14 @@ func (set SortedSet) Index(n uint, e string) int {
 	// Let's binary-search for e in set.elems[n:]. We eschew
 	// slices.BinarySearch here, so as to keep the method inlineable.
 	for j := l; n < j; {
+		h := j
 		j += n
 		j >>= 1
 		// The length check below is redundant, but it's useful because it
 		// eliminates the bounds check for j.
 		if j < l && set.elems[j] < e {
 			n = j + 1
+			j = h
 		}
 	}
 	if n >= l || set.elems[n] != e {

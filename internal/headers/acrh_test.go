@@ -70,6 +70,42 @@ func TestCheck(t *testing.T) {
 				make([]string, headers.MaxEmptyElements+1),
 			},
 		}, {
+			desc:  "realistic",
+			elems: []string{"accept", "authorization", "content-type", "user-agent", "x-csrf-token", "x-request-id", "x-custom-header"},
+			accepted: [][]string{
+				{"x-custom-header"},
+				// some OWS
+				{" x-custom-header "},
+				{"  x-custom-header"},
+				{"x-custom-header  "},
+				// some empty elements, possibly with OWS
+				{""},
+				{","},
+				{"\t, , "},
+				{"\tx-custom-header ,"},
+				{" x-custom-header\t,"},
+				{strings.Repeat(",", headers.MaxEmptyElements) + "x-custom-header"},
+				// multiple header lines, some empty elements
+				append(make([]string, headers.MaxEmptyElements), "x-custom-header"),
+				make([]string, headers.MaxEmptyElements),
+			},
+			rejected: [][]string{
+				{"x-bar"},
+				{"x-bar,x-foo"},
+				// too much OWS
+				{"x-foo   "},
+				{" x-foo  "},
+				{"  x-foo "},
+				{" x-foo\t\t"},
+				{"\tx-foo\t\t"},
+				{"\t\tx-foo\t\t"},
+				// too many empty elements
+				{strings.Repeat(",", headers.MaxEmptyElements+1) + "x-foo"},
+				// multiple header lines, too many empty elements
+				append(make([]string, headers.MaxEmptyElements+1), "x-foo"),
+				make([]string, headers.MaxEmptyElements+1),
+			},
+		}, {
 			desc:  "no dupes",
 			elems: []string{"x-foo", "x-bar", "x-baz"},
 			accepted: [][]string{
